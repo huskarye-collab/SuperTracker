@@ -16,6 +16,17 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: CORS });
+    if (url.pathname === "/health") return Response.json({ ok: true, service: "SuperTracker ADS-B proxy" }, { headers: CORS });
+    if (url.pathname === "/route") {
+      const callsign = (url.searchParams.get("callsign") || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{2,12}$/.test(callsign)) return Response.json({ error: "Invalid callsign" }, { status: 400, headers: CORS });
+      try {
+        const routeResponse = await fetch("https://api.adsbdb.com/v0/callsign/" + encodeURIComponent(callsign), { headers: { "Accept": "application/json" } });
+        return new Response(await routeResponse.text(), { status: routeResponse.status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+      } catch (error) {
+        return Response.json({ error: "Route lookup unavailable" }, { status: 502, headers: CORS });
+      }
+    }
     const lat = Number(url.searchParams.get("lat") || 40.4);
     const lon = Number(url.searchParams.get("lon") || 49.8);
     const dist = Number(url.searchParams.get("dist") || 150);
