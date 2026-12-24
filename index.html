@@ -18,6 +18,25 @@
 <div class="section"><div class="sectitle">FLIGHT INFORMATION</div><div class="note" id="reginfo">Registration, aircraft type, coordinates and data age appear here.</div><button class="atc" id="atc">◉ ATC LIVE SPEECH · NOT CONNECTED</button><div class="note">ATC requires a separate authorized audio source. ADS-B does not contain controller audio.</div></div></aside>
 <section class="popup" id="popup"></section><div class="toast" id="toast"></div>
 <footer class="bottom"><div class="bi"><i class="dot" id="dot"></i><b id="connection">Demo data</b></div><div class="bi"><span>Aircraft</span><b id="bottomCount">0</b></div><div class="bi"><span>Radius</span><b>250 NM</b></div><div class="bi"><span>Source</span><b id="source">DEMO</b></div><div class="bottomright">TRACK EVERY FLIGHT · EVERYWHERE</div></footer></main></div>
+<script>
+/* Independent settings fallback: works even if the map libraries fail to load. */
+(function(){
+  var btn=document.getElementById('settingsBtn');
+  var popup=document.getElementById('popup');
+  if(!btn||!popup)return;
+  btn.addEventListener('click',function(ev){
+    ev.preventDefault();ev.stopImmediatePropagation();
+    popup.classList.add('show');
+    var saved=localStorage.getItem('st_worker_url')||'';
+    popup.innerHTML='<h3>Live ADS-B connection</h3><div class="note">Paste your deployed Cloudflare Worker URL.</div><input type="text" id="workerInputFallback" placeholder="https://supertracker.huskarye.workers.dev" value="'+saved.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><button id="saveWorkerFallback">Save &amp; connect</button><button id="demoWorkerFallback">Use demo mode</button><div class="note">After saving, the page will reload and connect to live aircraft data.</div>';
+    document.getElementById('saveWorkerFallback').onclick=function(){
+      var v=document.getElementById('workerInputFallback').value.trim();
+      try{var u=new URL(v);if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev'))throw 0;localStorage.setItem('st_worker_url',v);location.reload()}catch(e){alert('Enter your HTTPS Cloudflare workers.dev URL.')}
+    };
+    document.getElementById('demoWorkerFallback').onclick=function(){localStorage.removeItem('st_worker_url');location.reload()};
+  },true);
+})();
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/globe.gl"></script>
 <script>
 (function(){
